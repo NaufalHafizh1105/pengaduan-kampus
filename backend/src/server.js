@@ -1,7 +1,3 @@
-// =========================================================
-//  Entry point server Express
-// =========================================================
-require('dotenv').config();
 const express = require('express');
 const cors = require('cors');
 const path = require('path');
@@ -11,48 +7,61 @@ const pengaduanRoutes = require('./routes/pengaduan');
 
 const app = express();
 
-// ---------- Middleware Global ----------
-app.use(cors());                          // izinkan akses dari app Flutter
-app.use(express.json());                  // parsing body JSON
+app.use(cors());
+app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 
-// Sajikan file foto yang di-upload agar bisa diakses lewat URL
-app.use('/uploads', express.static(path.join(__dirname, '..', 'uploads')));
+// Folder upload foto
+app.use(
+  '/uploads',
+  express.static(path.join(__dirname, '..', 'uploads'))
+);
 
-// ---------- Route Dasar ----------
+// Route utama
 app.get('/', (req, res) => {
   res.json({
-    message: '🚀 API Pengaduan Kampus berjalan',
+    message: 'API Pengaduan Kampus berjalan melalui Docker',
+    status: 'success',
     endpoints: {
-      auth: ['POST /api/auth/register', 'POST /api/auth/login', 'GET /api/auth/me'],
+      auth: [
+        'POST /api/auth/register',
+        'POST /api/auth/login',
+        'GET /api/auth/me'
+      ],
       pengaduan: [
         'GET /api/pengaduan',
         'GET /api/pengaduan/:id',
         'POST /api/pengaduan',
-        'PUT /api/pengaduan/:id/status (admin)',
-        'DELETE /api/pengaduan/:id',
-      ],
-    },
+        'PUT /api/pengaduan/:id/status',
+        'DELETE /api/pengaduan/:id'
+      ]
+    }
   });
 });
 
-// ---------- Route API ----------
+// API Routes
 app.use('/api/auth', authRoutes);
 app.use('/api/pengaduan', pengaduanRoutes);
 
-// ---------- 404 ----------
+// 404
 app.use((req, res) => {
-  res.status(404).json({ message: `Endpoint ${req.method} ${req.url} tidak ditemukan` });
+  res.status(404).json({
+    message: `Endpoint ${req.method} ${req.url} tidak ditemukan`
+  });
 });
 
-// ---------- Error Handler ----------
+// Error handler
 app.use((err, req, res, next) => {
-  console.error('❌ Error:', err.message);
-  res.status(err.status || 500).json({ message: err.message || 'Terjadi kesalahan pada server' });
+  console.error('Server error:', err.message);
+
+  res.status(err.status || 500).json({
+    message: err.message || 'Terjadi kesalahan pada server'
+  });
 });
 
-// ---------- Jalankan Server ----------
+// Jalankan server
 const PORT = process.env.PORT || 3000;
-app.listen(PORT, () => {
-  console.log(`🚀 Server berjalan di http://localhost:${PORT}`);
+
+app.listen(PORT, '0.0.0.0', () => {
+  console.log(`Backend berjalan pada port ${PORT}`);
 });
