@@ -1,22 +1,28 @@
 // =========================================================
 //  Konfigurasi API
-//  baseUrl otomatis menyesuaikan tempat app dijalankan
 // =========================================================
-import 'package:flutter/foundation.dart' show kIsWeb, defaultTargetPlatform, TargetPlatform;
+import 'package:flutter/foundation.dart'
+    show kIsWeb, defaultTargetPlatform, TargetPlatform;
 
 class ApiConfig {
-  // ── Atur IP komputer di sini (untuk HP fisik) ──
-  // Cek dengan perintah: ipconfig  → lihat "IPv4 Address"
+  // ── GANTI URL INI SAAT DOMAIN SERVER LAB IF SUDAH KELUAR ──
+  // Contoh jika pakai domain: 'https://api-pengaduan.labif.ac.id'
+  // Contoh jika pakai IP & port: 'http://103.xxx.xxx.xxx:3000'
+  // Biarkan kosong ('') jika masih testing di lokal
+  static const String productionUrl = '';
+
+  // ── Atur IP komputer di sini (untuk testing lokal HP fisik) ──
   static const String ipKomputer = '192.168.1.10';
 
-  // ── baseUrl otomatis ──
-  // 1. Flutter Web (Chrome)  → localhost
-  // 2. Android emulator      → 10.0.2.2 (alias localhost PC)
-  // 3. HP fisik (Android)    → ganti ipKomputer ke IP PC: 'http://$ipKomputer:3000'
   static String get baseUrl {
+    // Jika productionUrl sudah diisi, semua platform langsung pakai server Lab IF
+    if (productionUrl.isNotEmpty) {
+      return productionUrl;
+    }
+
+    // Mode development/lokal
     if (kIsWeb) return 'http://localhost:3000';
     if (defaultTargetPlatform == TargetPlatform.android) {
-      // Emulator memakai 10.0.2.2; HP fisik ganti ke 'http://$ipKomputer:3000'
       return 'http://10.0.2.2:3000';
     }
     return 'http://$ipKomputer:3000';
