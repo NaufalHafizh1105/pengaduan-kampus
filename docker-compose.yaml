@@ -64,5 +64,12 @@ services:
     volumes:
       - ./landing-page:/usr/share/nginx/html:ro
 
+
+  cloudflared:
+    image: cloudflare/cloudflared:latest
+    container_name: pengaduan_cloudflared
+    restart: unless-stopped
+    command: tunnel --no-autoupdate run --token ${TUNNEL_TOKEN}
+
 volumes:
   mysql_data:
