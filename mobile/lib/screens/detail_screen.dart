@@ -1,5 +1,6 @@
 // =========================================================
 //  Detail Screen — detail laporan + (admin) ubah status
+//  Gaya: Editorial Issue-Tracker (Status Strip)
 // =========================================================
 import 'package:flutter/material.dart';
 import '../config/api.dart';
@@ -57,7 +58,16 @@ class _DetailScreenState extends State<DetailScreen> {
       context: context,
       builder: (_) => StatefulBuilder(
         builder: (context, setD) => AlertDialog(
-          title: const Text('Ubah Status Laporan'),
+          backgroundColor: Colors.white,
+          shape:
+              RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+          title: const Text(
+            'Ubah Status Laporan',
+            style: TextStyle(
+                fontSize: 17,
+                fontWeight: FontWeight.w700,
+                color: Color(0xFF0F172A)),
+          ),
           content: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
@@ -69,7 +79,7 @@ class _DetailScreenState extends State<DetailScreen> {
                     .toList(),
                 onChanged: (v) => setD(() => statusBaru = v!),
               ),
-              const SizedBox(height: 12),
+              const SizedBox(height: 14),
               TextField(
                 controller: catatanCtrl,
                 maxLines: 3,
@@ -81,8 +91,19 @@ class _DetailScreenState extends State<DetailScreen> {
             ],
           ),
           actions: [
-            TextButton(onPressed: () => Navigator.pop(context), child: const Text('Batal')),
+            TextButton(
+              onPressed: () => Navigator.pop(context),
+              child: const Text('Batal',
+                  style: TextStyle(color: Color(0xFF64748B))),
+            ),
             ElevatedButton(
+              style: ElevatedButton.styleFrom(
+                backgroundColor: const Color(0xFF0F172A),
+                foregroundColor: Colors.white,
+                minimumSize: const Size(100, 42),
+                shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(8)),
+              ),
               onPressed: () async {
                 try {
                   await PengaduanService.ubahStatus(
@@ -111,127 +132,256 @@ class _DetailScreenState extends State<DetailScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final warna =
+        _data != null ? AppTheme.statusColor(_data!.status) : AppTheme.primary;
+
     return Scaffold(
-      appBar: AppBar(title: const Text('Detail Laporan')),
+      backgroundColor: const Color(0xFFF4F5F7),
+      appBar: AppBar(
+        backgroundColor: Colors.white,
+        surfaceTintColor: Colors.white,
+        title: const Text(
+          'Detail Laporan',
+          style: TextStyle(
+              fontSize: 16,
+              fontWeight: FontWeight.w700,
+              color: Color(0xFF0F172A)),
+        ),
+        bottom: const PreferredSize(
+          preferredSize: Size.fromHeight(1),
+          child: Divider(height: 1, color: Color(0xFFE2E8F0)),
+        ),
+      ),
       body: _loading
           ? const Center(child: CircularProgressIndicator())
           : _data == null
-              ? const Center(child: Text('Data tidak ditemukan'))
-              : SingleChildScrollView(
-                  padding: const EdgeInsets.all(20),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      // Foto
-                      if (_data!.foto != null)
-                        ClipRRect(
-                          borderRadius: BorderRadius.circular(14),
-                          child: Image.network(
-                            ApiConfig.fotoUrl(_data!.foto!),
-                            height: 220,
-                            fit: BoxFit.cover,
-                            errorBuilder: (_, __, ___) => Container(
-                              height: 220,
-                              color: Colors.grey.shade200,
-                              child: const Center(child: Icon(Icons.broken_image, size: 48)),
+              ? const Center(
+                  child: Text('Data tidak ditemukan',
+                      style: TextStyle(color: Color(0xFF64748B))),
+                )
+              : Center(
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(maxWidth: 680),
+                    child: SingleChildScrollView(
+                      padding: const EdgeInsets.all(16),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          // Foto
+                          if (_data!.foto != null &&
+                              _data!.foto!.isNotEmpty) ...[
+                            Container(
+                              decoration: BoxDecoration(
+                                borderRadius: BorderRadius.circular(12),
+                                border:
+                                    Border.all(color: const Color(0xFFE2E8F0)),
+                              ),
+                              child: ClipRRect(
+                                borderRadius: BorderRadius.circular(11),
+                                child: Image.network(
+                                  ApiConfig.fotoUrl(_data!.foto!),
+                                  height: 240,
+                                  fit: BoxFit.cover,
+                                  errorBuilder: (_, __, ___) => Container(
+                                    height: 200,
+                                    color: Colors.white,
+                                    child: const Center(
+                                      child: Icon(Icons.broken_image_rounded,
+                                          size: 42, color: Color(0xFF94A3B8)),
+                                    ),
+                                  ),
+                                ),
+                              ),
+                            ),
+                            const SizedBox(height: 12),
+                          ],
+
+                          // Kartu Utama dengan Status Strip di kiri
+                          Container(
+                            decoration: BoxDecoration(
+                              color: Colors.white,
+                              borderRadius: BorderRadius.circular(12),
+                              border:
+                                  Border.all(color: const Color(0xFFE2E8F0)),
+                            ),
+                            child: ClipRRect(
+                              borderRadius: BorderRadius.circular(11),
+                              child: IntrinsicHeight(
+                                child: Row(
+                                  crossAxisAlignment:
+                                      CrossAxisAlignment.stretch,
+                                  children: [
+                                    Container(width: 4, color: warna),
+                                    Expanded(
+                                      child: Padding(
+                                        padding: const EdgeInsets.all(16),
+                                        child: Column(
+                                          crossAxisAlignment:
+                                              CrossAxisAlignment.start,
+                                          children: [
+                                            Row(
+                                              children: [
+                                                Text(
+                                                  _data!.status.toUpperCase(),
+                                                  style: TextStyle(
+                                                    color: warna,
+                                                    fontSize: 11,
+                                                    fontWeight: FontWeight.w800,
+                                                    letterSpacing: 0.6,
+                                                  ),
+                                                ),
+                                                const SizedBox(width: 8),
+                                                const Text('·',
+                                                    style: TextStyle(
+                                                        color:
+                                                            Color(0xFF94A3B8))),
+                                                const SizedBox(width: 8),
+                                                Text(
+                                                  _data!.kategori,
+                                                  style: const TextStyle(
+                                                    fontSize: 12,
+                                                    fontWeight: FontWeight.w500,
+                                                    color: Color(0xFF64748B),
+                                                  ),
+                                                ),
+                                              ],
+                                            ),
+                                            const SizedBox(height: 8),
+                                            Text(
+                                              _data!.judul,
+                                              style: const TextStyle(
+                                                fontSize: 19,
+                                                fontWeight: FontWeight.w700,
+                                                color: Color(0xFF0F172A),
+                                                letterSpacing: -0.3,
+                                              ),
+                                            ),
+                                            const SizedBox(height: 14),
+                                            const Divider(
+                                                height: 1,
+                                                color: Color(0xFFE2E8F0)),
+                                            const SizedBox(height: 14),
+                                            _baris(
+                                              Icons.person_outline_rounded,
+                                              'Pelapor',
+                                              '${_data!.pelapor ?? '-'}${_data!.nim != null ? ' (${_data!.nim})' : ''}',
+                                            ),
+                                            _baris(Icons.location_on_outlined,
+                                                'Lokasi', _data!.lokasi),
+                                            _baris(
+                                              Icons.calendar_today_outlined,
+                                              'Tanggal',
+                                              _data!.createdAt.substring(0, 10),
+                                            ),
+                                          ],
+                                        ),
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
                             ),
                           ),
-                        ),
-                      if (_data!.foto != null) const SizedBox(height: 20),
+                          const SizedBox(height: 12),
 
-                      // Judul
-                      Text(
-                        _data!.judul,
-                        style: const TextStyle(fontSize: 22, fontWeight: FontWeight.bold),
-                      ),
-                      const SizedBox(height: 12),
-
-                      // Badge status
-                      Row(
-                        children: [
+                          // Kartu Deskripsi
                           Container(
-                            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                            padding: const EdgeInsets.all(16),
                             decoration: BoxDecoration(
-                              color: AppTheme.statusColor(_data!.status).withValues(alpha: 0.15),
-                              borderRadius: BorderRadius.circular(20),
+                              color: Colors.white,
+                              borderRadius: BorderRadius.circular(12),
+                              border:
+                                  Border.all(color: const Color(0xFFE2E8F0)),
                             ),
-                            child: Row(
-                              mainAxisSize: MainAxisSize.min,
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                Icon(AppTheme.statusIcon(_data!.status),
-                                    size: 16, color: AppTheme.statusColor(_data!.status)),
-                                const SizedBox(width: 6),
-                                Text(
-                                  _data!.status,
+                                const Text(
+                                  'DESKRIPSI KELUHAN',
                                   style: TextStyle(
-                                    color: AppTheme.statusColor(_data!.status),
-                                    fontWeight: FontWeight.w600,
+                                    fontWeight: FontWeight.w700,
+                                    fontSize: 11,
+                                    letterSpacing: 0.6,
+                                    color: Color(0xFF64748B),
+                                  ),
+                                ),
+                                const SizedBox(height: 8),
+                                Text(
+                                  _data!.deskripsi,
+                                  style: const TextStyle(
+                                    color: Color(0xFF334155),
+                                    fontSize: 13.5,
+                                    height: 1.5,
                                   ),
                                 ),
                               ],
                             ),
                           ),
-                          const SizedBox(width: 10),
-                          Container(
-                            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-                            decoration: BoxDecoration(
-                              color: Colors.grey.shade200,
-                              borderRadius: BorderRadius.circular(20),
-                            ),
-                            child: Text(_data!.kategori, style: const TextStyle(fontSize: 13)),
-                          ),
-                        ],
-                      ),
-                      const SizedBox(height: 20),
 
-                      _baris(Icons.person_outline, 'Pelapor',
-                          '${_data!.pelapor ?? '-'}${_data!.nim != null ? ' (${_data!.nim})' : ''}'),
-                      _baris(Icons.location_on_outlined, 'Lokasi', _data!.lokasi),
-                      _baris(Icons.calendar_today_outlined, 'Tanggal',
-                          _data!.createdAt.substring(0, 10)),
-                      const SizedBox(height: 16),
-
-                      const Text('Deskripsi', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 15)),
-                      const SizedBox(height: 6),
-                      Text(_data!.deskripsi, style: TextStyle(color: Colors.grey[800], height: 1.5)),
-                      const SizedBox(height: 20),
-
-                      // Catatan admin
-                      if (_data!.catatanAdmin != null && _data!.catatanAdmin!.isNotEmpty)
-                        Container(
-                          padding: const EdgeInsets.all(14),
-                          decoration: BoxDecoration(
-                            color: Colors.green.shade50,
-                            borderRadius: BorderRadius.circular(12),
-                            border: Border.all(color: Colors.green.shade200),
-                          ),
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Row(
+                          // Catatan admin
+                          if (_data!.catatanAdmin != null &&
+                              _data!.catatanAdmin!.isNotEmpty) ...[
+                            const SizedBox(height: 12),
+                            Container(
+                              padding: const EdgeInsets.all(16),
+                              decoration: BoxDecoration(
+                                color: const Color(0xFFF0FDF4),
+                                borderRadius: BorderRadius.circular(12),
+                                border:
+                                    Border.all(color: const Color(0xFFBBF7D0)),
+                              ),
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
-                                  Icon(Icons.admin_panel_settings, size: 18, color: Colors.green.shade800),
-                                  const SizedBox(width: 6),
-                                  Text('Tanggapan Admin',
-                                      style: TextStyle(fontWeight: FontWeight.bold, color: Colors.green.shade800)),
+                                  const Row(
+                                    children: [
+                                      Icon(Icons.admin_panel_settings_rounded,
+                                          size: 16, color: Color(0xFF15803D)),
+                                      SizedBox(width: 6),
+                                      Text(
+                                        'TANGGAPAN ADMIN',
+                                        style: TextStyle(
+                                          fontWeight: FontWeight.w700,
+                                          color: Color(0xFF15803D),
+                                          fontSize: 11,
+                                          letterSpacing: 0.6,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                  const SizedBox(height: 6),
+                                  Text(
+                                    _data!.catatanAdmin!,
+                                    style: const TextStyle(
+                                      color: Color(0xFF166534),
+                                      fontSize: 13.5,
+                                      height: 1.4,
+                                    ),
+                                  ),
                                 ],
                               ),
-                              const SizedBox(height: 6),
-                              Text(_data!.catatanAdmin!, style: TextStyle(color: Colors.green.shade900)),
-                            ],
-                          ),
-                        ),
+                            ),
+                          ],
 
-                      // Tombol ubah status (admin)
-                      if (_user?.isAdmin == true) ...[
-                        const SizedBox(height: 24),
-                        ElevatedButton.icon(
-                          onPressed: _ubahStatus,
-                          icon: const Icon(Icons.edit),
-                          label: const Text('Ubah Status'),
-                        ),
-                      ],
-                    ],
+                          // Tombol ubah status (admin)
+                          if (_user?.isAdmin == true) ...[
+                            const SizedBox(height: 20),
+                            ElevatedButton.icon(
+                              onPressed: _ubahStatus,
+                              style: ElevatedButton.styleFrom(
+                                backgroundColor: const Color(0xFF0F172A),
+                                foregroundColor: Colors.white,
+                                shape: RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.circular(10),
+                                ),
+                              ),
+                              icon: const Icon(Icons.edit_rounded, size: 18),
+                              label: const Text('Ubah Status Laporan'),
+                            ),
+                          ],
+                        ],
+                      ),
+                    ),
                   ),
                 ),
     );
@@ -242,11 +392,24 @@ class _DetailScreenState extends State<DetailScreen> {
       padding: const EdgeInsets.only(bottom: 10),
       child: Row(
         children: [
-          Icon(icon, size: 18, color: Colors.grey[600]),
+          Icon(icon, size: 16, color: const Color(0xFF64748B)),
           const SizedBox(width: 10),
-          SizedBox(width: 70, child: Text(label, style: TextStyle(color: Colors.grey[600]))),
+          SizedBox(
+            width: 68,
+            child: Text(label,
+                style:
+                    const TextStyle(color: Color(0xFF64748B), fontSize: 12.5)),
+          ),
           const SizedBox(width: 8),
-          Expanded(child: Text(value, style: const TextStyle(fontWeight: FontWeight.w500))),
+          Expanded(
+            child: Text(
+              value,
+              style: const TextStyle(
+                  fontWeight: FontWeight.w600,
+                  color: Color(0xFF0F172A),
+                  fontSize: 12.5),
+            ),
+          ),
         ],
       ),
     );

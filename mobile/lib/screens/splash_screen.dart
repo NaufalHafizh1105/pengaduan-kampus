@@ -37,28 +37,28 @@ class _SplashScreenState extends State<SplashScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppTheme.primary,
+      backgroundColor: const Color(0xFF0F172A),
       body: Center(
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
             Container(
-              padding: const EdgeInsets.all(24),
+              padding: const EdgeInsets.all(20),
               decoration: BoxDecoration(
                 color: Colors.white,
                 shape: BoxShape.circle,
                 boxShadow: [
                   BoxShadow(
-                    color: Colors.black.withValues(alpha: 0.15),
-                    blurRadius: 16,
-                    offset: const Offset(0, 6),
+                    color: AppTheme.primary.withValues(alpha: 0.25),
+                    blurRadius: 28,
+                    offset: const Offset(0, 8),
                   ),
                 ],
               ),
               child: Image.asset(
                 'assets/logo_umb.png',
-                width: 96,
-                height: 96,
+                width: 84,
+                height: 84,
                 fit: BoxFit.contain,
               ),
             ),
@@ -67,22 +67,28 @@ class _SplashScreenState extends State<SplashScreen> {
               'Pengaduan Kampus',
               style: TextStyle(
                 color: Colors.white,
-                fontSize: 26,
-                fontWeight: FontWeight.bold,
+                fontSize: 24,
+                fontWeight: FontWeight.w700,
+                letterSpacing: -0.4,
               ),
             ),
-            const SizedBox(height: 8),
-            Text(
-              'Laporkan keluhan fasilitas kampus',
-              style: TextStyle(color: Colors.white.withValues(alpha: 0.8), fontSize: 14),
-            ),
             const SizedBox(height: 6),
-            Text(
+            const Text(
               'Universitas Muhammadiyah Bandung',
-              style: TextStyle(color: Colors.white.withValues(alpha: 0.7), fontSize: 12),
+              style: TextStyle(
+                color: Color(0xFF94A3B8),
+                fontSize: 13,
+              ),
             ),
             const SizedBox(height: 40),
-            const CircularProgressIndicator(color: Colors.white),
+            const SizedBox(
+              width: 24,
+              height: 24,
+              child: CircularProgressIndicator(
+                color: AppTheme.primary,
+                strokeWidth: 2.5,
+              ),
+            ),
           ],
         ),
       ),

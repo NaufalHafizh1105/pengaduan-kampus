@@ -1,11 +1,9 @@
-
 import 'package:flutter/foundation.dart'
     show kIsWeb, defaultTargetPlatform, TargetPlatform;
 
 class ApiConfig {
   // URL backend production
-  static const String productionUrl =
-      'https://api.pengaduan-kampus.xyz';
+  static const String productionUrl = 'https://api.pengaduan-kampus.xyz';
 
   // IP komputer untuk testing lokal
   static const String ipKomputer = '192.168.1.10';
@@ -31,6 +29,5 @@ class ApiConfig {
   static String get pengaduan => '$baseUrl/api/pengaduan';
 
   // URL foto
-  static String fotoUrl(String filename) =>
-      '$baseUrl/uploads/$filename';
+  static String fotoUrl(String filename) => '$baseUrl/uploads/$filename';
 }
